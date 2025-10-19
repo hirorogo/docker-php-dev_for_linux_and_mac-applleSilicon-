@@ -25,6 +25,7 @@ services:
       - ./mariadb_data:/var/lib/mysql
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
+    platform: linux/amd64
     environment:
       PMA_HOST: mariadb
       PMA_USER: root
@@ -35,6 +36,7 @@ services:
       - mariadb
   mailhog:
     image: mailhog/mailhog
+    platform: linux/amd64
     user: root
     ports:
       - 8025:8025
