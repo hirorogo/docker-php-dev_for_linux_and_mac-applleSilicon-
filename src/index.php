@@ -4,23 +4,28 @@ if (!empty($_POST["submitButton"])) {
     echo $_POST["comment"];
 }
 
-// dbを接続する
+// === データベース接続 ===
 try {
-    // ✅ データベース名を bbs-yt に変更（これだけ）
-    $pdo = new PDO('mysql:host=mariadb;dbname=bbs-yt;charset=utf8', "root", "root", [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
+    $pdo = new PDO(
+        'mysql:host=mariadb;dbname=bbs-yt;charset=utf8',
+        "root",
+        "root",
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
 } catch (PDOException $e) {
     die("データベース接続エラー: " . $e->getMessage());
 }
 
+// === コメント取得 ===
 $sql = "SELECT `id`, `username`, `comment`, `postDate` FROM `bbs-table`";
 $comment_array = $pdo->query($sql);
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
+<!DOCTYPE html>
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,26 +36,25 @@ $comment_array = $pdo->query($sql);
 <body>
     <h1 class="title">PHP掲示板　文化祭の感想　思いなどを共有しましょう！</h1>
     <hr>
+
     <div class="boardWrapper">
         <section>
-            <?php foreach ($comment_array as $comment) : ?>
-            <article>
-
-                <div class="wrapper">
-                    <div class="nameArea">
-                        <span>
-                            <?php echo $comment['username']; ?>
-                        </span>
-                        <p class="username"><?php echo $comment['username']; ?></p>
-                        <time><?php echo $comment['postDate']; ?></time>
+            <?php foreach ($comment_array as $comment): ?>
+                <article>
+                    <div class="wrapper">
+                        <div class="nameArea">
+                            <span><?php echo $comment['username']; ?></span>
+                            <p class="username"><?php echo $comment['username']; ?></p>
+                            <time><?php echo $comment['postDate']; ?></time>
+                        </div>
+                        <p class="comment">
+                            <?php echo $comment['comment']; ?>
+                        </p>
                     </div>
-                    <p class="comment">
-                    <?php echo $comment['comment']; ?>
-                    </p>
-                </div>
-            </article>
+                </article>
             <?php endforeach; ?>
         </section>
+
         <form class="formWrapper" method="POST">
             <div>
                 <input type="submit" value="書き込む" name="submitButton">
@@ -63,5 +67,4 @@ $comment_array = $pdo->query($sql);
         </form>
     </div>
 </body>
-
 </html>
