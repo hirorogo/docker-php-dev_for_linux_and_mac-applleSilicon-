@@ -1,60 +1,79 @@
+<?php
+$comment_array = array();
+$pdo = null;
+$stmt = null;
+
+// === データベース接続 ===
+try {
+    $pdo = new PDO(
+        'mysql:host=mariadb;dbname=bbs-yt;charset=utf8',
+        "root",
+        "root",
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
+} catch (PDOException $e) {
+    die("データベース接続エラー: " . $e->getMessage());
+}
+
+// === formのとき ===
+if (!empty($_POST["submitButton"])) {
+    $postDate = date("Y-m-d H:i:s");
+
+    $stmt = $pdo->prepare("INSERT INTO `bbs-table` (`username`, `comment`, `postDate`) VALUES (:username, :comment, :postDate)");
+    $stmt->bindValue(':username', $_POST["username"], PDO::PARAM_STR);
+    $stmt->bindValue(':comment', $_POST["comment"], PDO::PARAM_STR);
+    $stmt->bindValue(':postDate', $postDate, PDO::PARAM_STR);
+    $stmt->execute();
+}
+
+// === コメント取得 ===
+$sql = "SELECT `id`, `username`, `comment`, `postDate` FROM `bbs-table`";
+$comment_array = $pdo->query($sql);
+?>
+
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Docker PHP開発環境</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      line-height: 1.6;
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    h1 {
-      color: #333;
-      border-bottom: 2px solid #eee;
-      padding-bottom: 10px;
-    }
-
-    ul {
-      list-style-type: none;
-      padding: 0;
-    }
-
-    li {
-      margin-bottom: 10px;
-    }
-
-    a {
-      display: inline-block;
-      padding: 8px 15px;
-      background-color: #f5f5f5;
-      color: #333;
-      text-decoration: none;
-      border-radius: 4px;
-      border: 1px solid #ddd;
-    }
-
-    a:hover {
-      background-color: #e9e9e9;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP掲示板</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <h1>Docker PHP開発環境</h1>
-  <p>Docker PHP開発環境へようこそ！</p>
-  <ul>
-    <li><a href="./info.php">PHP 情報</a></li>
-    <li><a href="http://localhost:8081" target="_blank">phpMyAdmin</a></li>
-    <li><a href="http://localhost:8025" target="_blank">MailHog</a></li>
-    <li><a href="./db.php">データベース接続テスト</a></li>
-    <li><a href="./mail.php">メール送信テスト</a></li>
-  </ul>
-</body>
+    <h1 class="title">文化祭の感想　思いなどを共有しましょう！</h1>
+    <hr>
 
+    <div class="boardWrapper">
+        <section>
+            <?php foreach ($comment_array as $comment): ?>
+                <article>
+                    <div class="wrapper">
+                        <div class="nameArea">
+                            <p class="username"><?php echo htmlspecialchars($comment['username']); ?></p>
+                            <time><?php echo htmlspecialchars($comment['postDate']); ?></time>
+                        </div>
+                        <p class="comment">
+                            <?php echo nl2br(htmlspecialchars($comment['comment'])); ?>
+                        </p>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </section>
+
+        <form class="formWrapper" method="POST">
+            <div>
+                <input type="submit" value="書き込む" name="submitButton">
+                <label for="name">名前</label>
+                <input type="text" id="name" name="username">
+            </div>
+            <div>
+                <textarea class="commentTextArea" name="comment"></textarea>
+            </div>
+        </form>
+    </div>
+</body>
 </html>
