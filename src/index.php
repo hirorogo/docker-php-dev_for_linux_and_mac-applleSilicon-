@@ -44,7 +44,7 @@ $comment_array = $pdo->query($sql);
 </head>
 
 <body>
-    <h1 class="title">PHP掲示板　文化祭の感想　思いなどを共有しましょう！</h1>
+    <h1 class="title">文化祭の感想　思いなどを共有しましょう！</h1>
     <hr>
 
     <div class="boardWrapper">
