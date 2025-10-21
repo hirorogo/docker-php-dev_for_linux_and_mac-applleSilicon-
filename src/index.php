@@ -1,8 +1,7 @@
 <?php
-if (!empty($_POST["submitButton"])) {
-    echo $_POST["username"];
-    echo $_POST["comment"];
-}
+$comment_array = array();
+$pdo = null;
+$stmt = null;
 
 // === データベース接続 ===
 try {
@@ -17,6 +16,17 @@ try {
     );
 } catch (PDOException $e) {
     die("データベース接続エラー: " . $e->getMessage());
+}
+
+// === formのとき ===
+if (!empty($_POST["submitButton"])) {
+    $postDate = date("Y-m-d H:i:s");
+
+    $stmt = $pdo->prepare("INSERT INTO `bbs-table` (`username`, `comment`, `postDate`) VALUES (:username, :comment, :postDate)");
+    $stmt->bindValue(':username', $_POST["username"], PDO::PARAM_STR);
+    $stmt->bindValue(':comment', $_POST["comment"], PDO::PARAM_STR);
+    $stmt->bindValue(':postDate', $postDate, PDO::PARAM_STR);
+    $stmt->execute();
 }
 
 // === コメント取得 ===
@@ -43,12 +53,11 @@ $comment_array = $pdo->query($sql);
                 <article>
                     <div class="wrapper">
                         <div class="nameArea">
-                            <span><?php echo $comment['username']; ?></span>
-                            <p class="username"><?php echo $comment['username']; ?></p>
-                            <time><?php echo $comment['postDate']; ?></time>
+                            <p class="username"><?php echo htmlspecialchars($comment['username']); ?></p>
+                            <time><?php echo htmlspecialchars($comment['postDate']); ?></time>
                         </div>
                         <p class="comment">
-                            <?php echo $comment['comment']; ?>
+                            <?php echo nl2br(htmlspecialchars($comment['comment'])); ?>
                         </p>
                     </div>
                 </article>
