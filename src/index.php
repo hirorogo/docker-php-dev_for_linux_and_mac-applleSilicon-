@@ -41,14 +41,11 @@ $comment_array = $pdo->query($sql);
                         <span>
                             <?php echo $comment['username']; ?>
                         </span>
-                        <p class="username">
-                            sincode
-                        </p>
-                        <time>:2025/4/1</time>
+                        <p class="username"><?php echo $comment['username']; ?></p>
+                        <time><?php echo $comment['postDate']; ?></time>
                     </div>
                     <p class="comment">
-                        文化祭楽しかったです！
-                        手書きコメントです
+                    <?php echo $comment['comment']; ?>
                     </p>
                 </div>
             </article>
