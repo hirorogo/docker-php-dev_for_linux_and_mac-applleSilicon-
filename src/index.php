@@ -6,7 +6,8 @@ if (!empty($_POST["submitButton"])) {
 
 // dbを接続する
 try {
-    $pdo = new PDO('mysql:host=mariadb;dbname=php-dev;charset=utf8', "root", "root", [
+    // ✅ データベース名を bbs-yt に変更（これだけ）
+    $pdo = new PDO('mysql:host=mariadb;dbname=bbs-yt;charset=utf8', "root", "root", [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
@@ -14,6 +15,8 @@ try {
     die("データベース接続エラー: " . $e->getMessage());
 }
 
+$sql = "SELECT `id`, `username`, `comment`, `postDate` FROM `bbs-table`";
+$comment_array = $pdo->query($sql);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,7 +33,9 @@ try {
     <hr>
     <div class="boardWrapper">
         <section>
+            <?php foreach ($comment_array as $comment) : ?>
             <article>
+
                 <div class="wrapper">
                     <div class="nameArea">
                         <span>
@@ -47,6 +52,7 @@ try {
                     </p>
                 </div>
             </article>
+            <?php endforeach; ?>
         </section>
         <form class="formWrapper" method="POST">
             <div>
